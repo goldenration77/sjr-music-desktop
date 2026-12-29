@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tw93/Pake/main/schema/pake.schema.json",
+  "url": "./dist",
+  "name": "SJR Music",
+  "identifier": "com.sjr.music",
+  "title": "SJR Music",
+  "icon": "./icon.png",
+  "width": 1280,
+  "height": 800,
+  "minWidth": 900,
+  "minHeight": 600,
+  "appVersion": "2.6.0",
+  "darkMode": true
+}
