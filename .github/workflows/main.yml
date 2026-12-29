@@ -94,24 +94,31 @@ jobs:
 
   release:
     needs: build
+    # a tag push, or any manual run: with release_tag set it uses that tag,
+    # without it the tag is v<appVersion> from pake.json (v2.6.0 today)
     if: |
       startsWith(github.ref, 'refs/tags/v') ||
-      (
-        github.event_name == 'workflow_dispatch' &&
-        github.event.inputs.release_tag != '' &&
-        startsWith(github.event.inputs.release_tag, 'v')
-      )
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout (to read the version from pake.json)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Set release tag
         id: release_tag
         shell: bash
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.release_tag }}" ]; then
-            echo "value=${{ github.event.inputs.release_tag }}" >> "$GITHUB_OUTPUT"
+            TAG="${{ github.event.inputs.release_tag }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="v$(node -p "require('./pake.json').appVersion")"
           else
-            echo "value=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            TAG="${GITHUB_REF_NAME}"
           fi
+          echo "value=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG"
 
       - name: Download build files
         uses: actions/download-artifact@v4
